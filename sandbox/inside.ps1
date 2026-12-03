@@ -27,7 +27,12 @@ if ($Winget) {
 Copy-Item 'C:\Tabula\tabula.ps1' (Join-Path $env:USERPROFILE 'Desktop\tabula.ps1') -Force
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'C:\Tabula\tabula.ps1' -Mode Auto -DryRun -LogPath (Join-Path $out 'dryrun.log') | Out-Null
 ('dry run exit code: {0}' -f $LASTEXITCODE) | Add-Content -Encoding UTF8 $probe
-if ($Verify) { & 'C:\TabulaSetup\verify-tweaks.ps1' }
+if ($Verify) {
+    # Each step records its own failure, so one script failing does not hide the next one's results.
+    try { & 'C:\TabulaSetup\verify-tweaks.ps1' } catch { ('verify-tweaks failed: ' + $_.Exception.Message + ' at ' + $_.InvocationInfo.PositionMessage) | Add-Content -Encoding UTF8 $probe }
+    & powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File 'C:\TabulaSetup\verify-effects.ps1' *>> (Join-Path $out 'verify-effects.console.txt')
+    ('verify-effects exit code: {0}' -f $LASTEXITCODE) | Add-Content -Encoding UTF8 $probe
+}
 # -Gui really applies, cancels and undoes through the window. Only ever in the sandbox.
 if ($Gui) { & powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File 'C:\TabulaSetup\gui-run.ps1' }
 Write-Host 'Tabula Sandbox is ready. tabula.ps1 is on the Desktop.'

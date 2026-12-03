@@ -35,4 +35,4 @@ foreach ($t in $cfg['tweaks']) {
     $out.Add([pscustomobject]$rec)
 }
 $out | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 'C:\Out\verify-tweaks.json'
-'verify-tweaks finished: {0}' -f ((@($out) | Group-Object result | ForEach-Object { '{0} {1}' -f $_.Count, $_.Name }) -join ', ') | Add-Content -Encoding UTF8 'C:\Out\probe.txt'
+'verify-tweaks finished: {0}' -f (($out.ToArray() | Group-Object result | ForEach-Object { '{0} {1}' -f $_.Count, $_.Name }) -join ', ') | Add-Content -Encoding UTF8 'C:\Out\probe.txt'
